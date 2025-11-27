@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emoji Story Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f4f4f4;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.1em;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 5px rgba(52, 152, 219, 0.3);
+        }
+
+        .emoji-picker {
+            margin-bottom: 20px;
+        }
+
+        .emoji-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+            gap: 5px;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 10px;
+        }
+
+        .emoji-btn {
+            background: none;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 8px;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .emoji-btn:hover {
+            background: #ecf0f1;
+            transform: scale(1.1);
+        }
+
+        .story-display {
+            margin-bottom: 20px;
+            min-height: 80px;
+            padding: 15px;
+            border: 2px dashed #bdc3c7;
+            border-radius: 4px;
+            background: #fafafa;
+            font-size: 24px;
+            text-align: center;
+        }
+
+        .translation-preview {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #e8f4fd;
+            border-radius: 4px;
+            border-left: 4px solid #3498db;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background: #2980b9;
+        }
+
+        .btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+        }
+
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+
+        .stories-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .story-item {
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            border-left: 3px solid #3498db;
+        }
+
+        .story-emojis {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .story-translation {
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .story-meta {
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 Emoji Story Generator ✨</h1>
+            <p class="subtitle">Create magical stories with emojis!</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Story Creator -->
+            <div class="card">
+                <h2>Create Your Story</h2>
+                
+                <div class="form-group">
+                    <label for="author">Your Nickname:</label>
+                    <input type="text" id="author" placeholder="Enter your nickname...">
+                </div>
+
+                <div class="form-group">
+                    <label>Choose Emojis:</label>
+                    <div class="emoji-grid" id="emojiGrid">
+                        <button class="emoji-btn" onclick="addEmoji('😊')">😊</button>
+                        <button class="emoji-btn" onclick="addEmoji('🐶')">🐶</button>
+                        <button class="emoji-btn" onclick="addEmoji('🌟')">🌟</button>
+                        <button class="emoji-btn" onclick="addEmoji('🍕')">🍕</button>
+                        <button class="emoji-btn" onclick="addEmoji('❤️')">❤️</button>
+                        <button class="emoji-btn" onclick="addEmoji('🏠')">🏠</button>
+                        <button class="emoji-btn" onclick="addEmoji('🚗')">🚗</button>
+                        <button class="emoji-btn" onclick="addEmoji('🌧️')">🌧️</button>
+                        <button class="emoji-btn" onclick="addEmoji('🎉')">🎉</button>
+                        <button class="emoji-btn" onclick="addEmoji('📱')">📱</button>
+                        <button class="emoji-btn" onclick="addEmoji('🎵')">🎵</button>
+                        <button class="emoji-btn" onclick="addEmoji('🌈')">🌈</button>
+                    </div>
+                </div>
+
+                <div class="story-display" id="storyDisplay">
+                    <div class="empty-state">Click emojis to start your story!</div>
+                </div>
+
+                <div class="translation-preview" id="translationPreview">
+                    <strong>Translation Preview:</strong>
+                    <div id="translationText">Your story will appear here...</div>
+                </div>
+
+                <div class="controls">
+                    <button class="btn" onclick="saveStory()">Save Story</button>
+                    <button class="btn btn-secondary" onclick="clearStory()">Clear</button>
+                    <button class="btn btn-secondary" onclick="previewTranslation()">Preview</button>
+                </div>
+            </div>
+
+            <!-- Stories Gallery -->
+            <div class="card">
+                <h2>Community Stories</h2>
+                
+                <div class="controls" style="margin-bottom: 20px;">
+                    <button class="btn btn-secondary" onclick="loadStories('latest')">Latest</button>
+                    <button class="btn btn-secondary" onclick="loadStories('popular')">Popular</button>
+                    <button class="btn btn-secondary" onclick="refreshStories()">Refresh</button>
+                </div>
+
+                <div class="stories-list" id="storiesList">
+                    <div class="empty-state">Loading stories...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStory = [];
+        let stories = [];
+
+        // Add emoji to current story
+        function addEmoji(emoji) {
+            currentStory.push(emoji);
+            updateStoryDisplay();
+            previewTranslation();
+        }
+
+        // Update story display
+        function updateStoryDisplay() {
+            const display = document.getElementById('storyDisplay');
+            if (currentStory.length === 0) {
+                display.innerHTML = '<div class="empty-state">Click emojis to start your story!</div>';
+            } else {
+                display.innerHTML = currentStory.join(' ');
+            }
+        }
+
+        // Clear current story
+        function clearStory() {
+            currentStory = [];
+            updateStoryDisplay();
+            document.getElementById('translationText').innerText = 'Your story will appear here...';
+        }
+
+        // Preview translation (mock function)
+        async function previewTranslation() {
+            if (currentStory.length === 0) {
+                document.getElementById('translationText').innerText = 'Your story will appear here...';
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/translate-preview/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({
+                        emoji_sequence: currentStory
+                    })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    document.getElementById('translationText').innerText = data.translation;
+                } else {
+                    document.getElementById('translationText').innerText = 'Translation preview unavailable';
+                }
+            } catch (error) {
+                document.getElementById('translationText').innerText = 'Error getting translation';
+            }
+        }
+
+        // Save story
+        async function saveStory() {
+            const author = document.getElementById('author').value.trim();
+            if (!author) {
+                alert('Please enter your nickname');
+                return;
+            }
+            if (currentStory.length === 0) {
+                alert('Please add some emojis to your story');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/stories/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({
+                        emoji_sequence: currentStory,
+                        author_nickname: author
+                    })
+                });
+
+                if (response.ok) {
+                    alert('Story saved successfully!');
+                    clearStory();
+                    document.getElementById('author').value = '';
+                    loadStories();
+                } else {
+                    alert('Error saving story');
+                }
+            } catch (error) {
+                alert('Error saving story');
+            }
+        }
+
+        // Load stories
+        async function loadStories(sortBy = 'latest') {
+            try {
+                const popular = sortBy === 'popular' ? 'true' : 'false';
+                const response = await fetch(`/api/stories/?popular=${popular}&limit=10`);
+                
+                if (response.ok) {
+                    stories = await response.json();
+                    displayStories();
+                } else {
+                    document.getElementById('storiesList').innerHTML = '<div class="empty-state">Error loading stories</div>';
+                }
+            } catch (error) {
+                document.getElementById('storiesList').innerHTML = '<div class="empty-state">Error loading stories</div>';
+            }
+        }
+
+        // Display stories
+        function displayStories() {
+            const container = document.getElementById('storiesList');
+            
+            if (stories.length === 0) {
+                container.innerHTML = '<div class="empty-state">No stories yet. Be the first to create one!</div>';
+                return;
+            }
+
+            container.innerHTML = stories.map(story => `
+                <div class="story-item">
+                    <div class="story-emojis">${story.emoji_sequence.join(' ')}</div>
+                    <div class="story-translation">${story.translation}</div>
+                    <div class="story-meta">
+                        By ${story.author_nickname} • ${story.likes} likes • ${new Date(story.created_at).toLocaleDateString()}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Refresh stories
+        function refreshStories() {
+            loadStories();
+        }
+
+        // Get CSRF token
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        // Load stories on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadStories();
+        });
+    </script>
+</body>
+</html>
